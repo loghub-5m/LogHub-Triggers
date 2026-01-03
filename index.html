@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogHub | Trigger Search Service </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --gradient: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --glow: 0 0 30px rgba(37, 99, 235, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(37, 99, 235, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.1) 0%, transparent 20%);
+        }
+
+        /* Floating Background Elements */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .float-1 { width: 300px; height: 300px; top: 10%; left: 5%; animation-delay: 0s; }
+        .float-2 { width: 200px; height: 200px; top: 60%; right: 10%; animation-delay: -5s; }
+        .float-3 { width: 150px; height: 150px; bottom: 20%; left: 20%; animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, 50px) rotate(90deg); }
+            50% { transform: translate(0, 100px) rotate(180deg); }
+            75% { transform: translate(-30px, 50px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        /* Header */
+        .main-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 3px solid var(--primary);
+            padding: 1.5rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--glow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: var(--glow);
+        }
+
+        .logo-text h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .logo-text span {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 500;
+        }
+
+        /* Navigation */
+        .main-nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--secondary);
+        }
+
+        .discord-btn {
+            background: var(--gradient);
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: var(--glow);
+            font-size: 1rem;
+        }
+
+        .discord-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 120px auto 0;
+            padding: 0 5%;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-bottom: 5rem;
+            padding: 3rem;
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 2px solid rgba(37, 99, 235, 0.3);
+            box-shadow: var(--glow);
+        }
+
+        @media (max-width: 1024px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        /* Product Info */
+        .product-info {
+            position: relative;
+        }
+
+        .service-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--danger), var(--warning));
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            animation: badge-pulse 2s infinite;
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes badge-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .product-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .service-description {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Product Image */
+        .product-image-container {
+            position: relative;
+        }
+
+        .product-image {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 5px solid rgba(37, 99, 235, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.02) rotate(1deg);
+            border-color: var(--secondary);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .image-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            animation: float-badge 3s infinite ease-in-out;
+        }
+
+        @keyframes float-badge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Service Details */
+        .service-details {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            border: 2px solid var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .details-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .details-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+
+        .details-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .details-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .details-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .detail-card:hover {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .detail-card h3 {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Pricing Card */
+        .pricing-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(16, 185, 129, 0.2));
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            border: 3px solid var(--primary);
+            box-shadow: var(--glow);
+            margin: 4rem auto;
+            max-width: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite linear;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .pricing-header h3 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+
+        .price-tag {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--secondary);
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+            margin: 1.5rem 0;
+        }
+
+        .price-tag span {
+            font-size: 2rem;
+            color: var(--gray);
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+
+        .buy-now-btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.5rem 4rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+            border-radius: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            margin: 2rem 0;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.4);
+        }
+
+        .buy-now-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.6);
+        }
+
+        .buy-now-btn:active {
+            transform: translateY(-2px);
+        }
+
+        /* How It Works */
+        .how-it-works {
+            margin: 5rem 0;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .steps-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .step-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0 auto 1.5rem;
+            color: white;
+            box-shadow: var(--glow);
+        }
+
+        /* Coming Soon */
+        .coming-soon {
+            margin: 5rem 0;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .product-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: 'COMING SOON';
+            position: absolute;
+            top: 20px;
+            right: -35px;
+            background: var(--danger);
+            color: white;
+            padding: 0.4rem 3.5rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+            transform: rotate(45deg);
+            transform-origin: center;
+            letter-spacing: 1px;
+        }
+
+        .product-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+
+        /* Discord CTA */
+        .discord-cta {
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.2), rgba(37, 99, 235, 0.2));
+            border-radius: 24px;
+            padding: 4rem;
+            text-align: center;
+            margin: 4rem 0;
+            border: 3px solid #5865F2;
+            box-shadow: 0 20px 50px rgba(88, 101, 242, 0.3);
+        }
+
+        .discord-cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 4rem 5%;
+            margin-top: 5rem;
+            border-top: 3px solid var(--primary);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4rem;
+        }
+
+        @media (max-width: 1024px) {
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 3rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .purchase-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 0 60px rgba(16, 185, 129, 0.5);
+            animation: modalSlide 0.4s ease;
+            position: relative;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: translateY(-100px) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-icon {
+            font-size: 4.5rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            animation: iconFloat 2s infinite ease-in-out;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .countdown-display {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--secondary);
+            margin: 2rem 0;
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-nav {
+                display: none;
+            }
+            
+            .product-title {
+                font-size: 2.5rem;
+            }
+            
+            .price-tag {
+                font-size: 3.5rem;
+            }
+            
+            .hero-section {
+                padding: 2rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Additional Styles */
+        .language-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 0.5rem;
+            display: inline-flex;
+            margin: 1rem 0;
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-elements">
+        <div class="floating-element float-1"></div>
+        <div class="floating-element float-2"></div>
+        <div class="floating-element float-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>LogHub</h1>
+                    <span>Trigger Security Solutions</span>
+                </div>
+            </div>
+            
+            <nav class="main-nav">
+                <a href="#service" class="nav-link">SERVICE</a>
+                <a href="#features" class="nav-link">FEATURES</a>
+                <a href="#pricing" class="nav-link">PRICING</a>
+                <a href="#how-it-works" class="nav-link">HOW IT WORKS</a>
+                <a href="https://discord.gg/prbHQsPxZs" target="_blank" class="discord-btn">
+                    <i class="fab fa-discord"></i> JOIN DISCORD
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Hero Section -->
+        <section class="hero-section" id="service">
+            <div class="product-info">
+                <div class="service-badge">PREMIUM SECURITY SERVICE</div>
+                <h1 class="product-title">Trigger Search Service</h1>
+                
+                <div class="language-toggle">
+                    <button class="lang-btn active" data-lang="en">English</button>
+                    <button class="lang-btn" data-lang="ar">العربية</button>
+                </div>
+                
+                <!-- English Description -->
+                <div class="service-description english-desc">
+                    <p>🔍 <strong>We search all files using our advanced methods</strong></p>
+                    <p>📊 <strong>And provide you with a complete report on the triggers and their risks</strong></p>
+                    <p>⏱️ <strong>Service duration: 1-2 days</strong></p>
+                    <p>✅ <strong>Complete search of all files - No stone left unturned!</strong></p>
+                </div>
+                
+                <!-- Arabic Description -->
+                <div class="service-description arabic-desc" style="display: none; direction: rtl; text-align: right;">
+                    <p>🔍 <strong>نبحث لك في جميع الملفات بطريقتنا المتقدمة</strong></p>
+                    <p>📊 <strong>و نعطيك تقرير كامل عن التريقيرات و خطورتها</strong></p>
+                    <p>⏱️ <strong>مدة الخدمة من يوم الى يومين</strong></p>
+                    <p>✅ <strong>بحث كامل في جميع الملفات - لا تترك أي شيء دون فحص!</strong></p>
+                </div>
+                
+                <div class="features-grid" id="features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div>
+                            <h3>Deep File Analysis</h3>
+                            <p>Scan all files including scripts, configs, and resources</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div>
+                            <h3>Detailed Report</h3>
+                            <p>Complete PDF report with risk assessment</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h3>Risk Detection</h3>
+                            <p>Identify malicious triggers and vulnerabilities</p>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h3>Fast Service</h3>
+                            <p>Results delivered within 24-48 hours</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="product-image-container">
+                <img src="https://i.ibb.co/wZhPT8r6/triggers.png" alt="Trigger Search Service" class="product-image">
+                <div class="image-badge">PROFESSIONAL</div>
+            </div>
+        </section>
+
+        <!-- Service Details -->
+        <section class="service-details">
+            <div class="details-header">
+                <h2>What You Get</h2>
+                <p>Comprehensive security analysis for your FiveM server files</p>
+            </div>
+            
+            <div class="details-content">
+                <div class="detail-card">
+                    <h3><i class="fas fa-check-circle"></i> Complete Analysis</h3>
+                    <p>We examine every file in your server, including Lua scripts, JavaScript, configuration files, and resources to identify all triggers and potential security risks.</p>
+                </div>
+                
+                <div class="detail-card">
+                    <h3><i class="fas fa-chart-bar"></i> Risk Assessment</h3>
+                    <p>Each trigger is categorized by risk level (Critical, High, Medium, Low) with detailed explanations of potential vulnerabilities and recommended fixes.</p>
+                </div>
+                
+                <div class="detail-card">
+                    <h3><i class="fas fa-clock"></i> Fast Turnaround</h3>
+                    <p>Get your complete security report within 1-2 days. We prioritize speed without compromising on the thoroughness of our analysis.</p>
+                </div>
+                
+                <div class="detail-card">
+                    <h3><i class="fas fa-headset"></i> Support Included</h3>
+                    <p>After receiving your report, get 7 days of Discord support to help you understand the findings and implement necessary security measures.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Card -->
+        <section class="pricing-card" id="pricing">
+            <div class="pricing-header">
+                <h3>Trigger Search Service</h3>
+                <p>One-time comprehensive analysis</p>
+            </div>
+            
+            <div class="price-tag">
+                $29.99 <span>$59.99</span>
+            </div>
+            
+            <p style="color: var(--gray); margin-bottom: 2rem;">
+                <i class="fas fa-star"></i> Limited time offer - 50% OFF
+            </p>
+            
+            <button class="buy-now-btn" id="buyButton">
+                <i class="fas fa-shield-alt"></i> SECURE PURCHASE
+            </button>
+            
+            <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <div style="background: rgba(16, 185, 129, 0.2); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                        <i class="fas fa-check" style="color: var(--secondary);"></i>
+                    </div>
+                    <p style="font-weight: 600;">24-48 Hours</p>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="background: rgba(37, 99, 235, 0.2); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                        <i class="fas fa-file-pdf" style="color: var(--primary);"></i>
+                    </div>
+                    <p style="font-weight: 600;">PDF Report</p>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="background: rgba(239, 68, 68, 0.2); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;">
+                        <i class="fas fa-headset" style="color: var(--danger);"></i>
+                    </div>
+                    <p style="font-weight: 600;">7 Day Support</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works" id="how-it-works">
+            <div class="details-header">
+                <h2>How It Works</h2>
+                <p>Simple three-step process to secure your server</p>
+            </div>
+            
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Upload Files</h3>
+                    <p>Provide access to your server files through secure methods (Discord upload, secure link, or zip file).</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Deep Analysis</h3>
+                    <p>Our system scans all files using advanced algorithms to identify triggers, vulnerabilities, and security risks.</p>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Get Report</h3>
+                    <p>Receive a comprehensive PDF report within 1-2 days with findings, risk levels, and recommendations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Coming Soon Products -->
+        <section class="coming-soon">
+            <div class="details-header">
+                <h2>More Security Services</h2>
+                <p>Additional services coming soon to LogHub</p>
+            </div>
+            
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3>Live Monitoring</h3>
+                    <p>24/7 real-time monitoring of your server triggers with instant alerts and automated protection.</p>
+                    <p style="color: var(--secondary); margin-top: 1rem; font-weight: 600;">Coming Soon</p>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3>Auto Fix Tool</h3>
+                    <p>Automatically fix identified vulnerabilities and secure your triggers with our intelligent tool.</p>
+                    <p style="color: var(--secondary); margin-top: 1rem; font-weight: 600;">Coming Soon</p>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-icon">
+                        <i class="fas fa-chart-network"></i>
+                    </div>
+                    <h3>Network Security</h3>
+                    <p>Complete network security analysis and protection against DDoS attacks and intrusions.</p>
+                    <p style="color: var(--secondary); margin-top: 1rem; font-weight: 600;">Coming Soon</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Discord CTA -->
+        <section class="discord-cta">
+            <h2>
+                <i class="fab fa-discord"></i>
+                Complete Purchase on Discord
+            </h2>
+            <p style="font-size: 1.2rem; margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                All purchases and support are handled through our Discord server. Join now to get started with our Trigger Search Service!
+            </p>
+            
+            <a href="https://discord.gg/prbHQsPxZs" target="_blank" class="discord-btn" style="font-size: 1.2rem; padding: 1.2rem 3rem;">
+                <i class="fab fa-discord"></i> JOIN DISCORD FOR SERVICE
+            </a>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">LogHub</div>
+                <p style="color: var(--gray); margin-top: 1rem;">
+                    Professional trigger search and security analysis services for FiveM servers.
+                </p>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 1.5rem; color: var(--light);">Quick Links</h3>
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 0.8rem;"><a href="#service" class="nav-link" style="padding: 0;">Service</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="#features" class="nav-link" style="padding: 0;">Features</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="#pricing" class="nav-link" style="padding: 0;">Pricing</a></li>
+                    <li style="margin-bottom: 0.8rem;"><a href="#how-it-works" class="nav-link" style="padding: 0;">How It Works</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 1.5rem; color: var(--light);">Contact</h3>
+                <p style="color: var(--gray); margin-bottom: 1rem;">
+                    <i class="fab fa-discord" style="color: var(--primary); margin-right: 10px;"></i>
+                    Discord: LogHub Server
+                </p>
+                <p style="color: var(--gray);">
+                    <i class="fas fa-clock" style="color: var(--secondary); margin-right: 10px;"></i>
+                    Support: 24/7 on Discord
+                </p>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            © 2024 LogHub - Trigger Search Service. All rights reserved.<br>
+            This service is not affiliated with Rockstar Games or FiveM.
+        </div>
+    </footer>
+
+    <!-- Purchase Modal -->
+    <div class="purchase-modal" id="purchaseModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <div class="modal-icon">
+                <i class="fab fa-discord"></i>
+            </div>
+            
+            <h2 style="margin-bottom: 1rem;">Redirecting to Discord</h2>
+            <p style="color: var(--gray); margin-bottom: 2rem;">
+                You're being redirected to our Discord server to complete your purchase of the Trigger Search Service.
+            </p>
+            
+            <div class="countdown-display" id="countdown">5</div>
+            <p style="color: var(--gray); margin-bottom: 2rem;">Seconds remaining...</p>
+            
+            <a href="https://discord.gg/prbHQsPxZs" target="_blank" class="discord-btn" style="font-size: 1.1rem;">
+                <i class="fab fa-discord"></i> GO TO DISCORD NOW
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Language Toggle
+        const langButtons = document.querySelectorAll('.lang-btn');
+        const englishDesc = document.querySelector('.english-desc');
+        const arabicDesc = document.querySelector('.arabic-desc');
+        
+        langButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                langButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                if (button.dataset.lang === 'en') {
+                    englishDesc.style.display = 'block';
+                    arabicDesc.style.display = 'none';
+                } else {
+                    englishDesc.style.display = 'none';
+                    arabicDesc.style.display = 'block';
+                }
+            });
+        });
+        
+        // Buy Button Handler
+        document.getElementById('buyButton').addEventListener('click', function() {
+            // Confetti Effect
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#2563eb', '#10b981', '#ffffff']
+            });
+            
+            // Show Modal
+            document.getElementById('purchaseModal').style.display = 'flex';
+            
+            // Start Countdown
+            let countdown = 5;
+            const countdownElement = document.getElementById('countdown');
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    window.open('https://discord.gg/prbHQsPxZs', '_blank');
+                    closeModal();
+                }
+            }, 1000);
+        });
+        
+        // Close Modal
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        
+        function closeModal() {
+            document.getElementById('purchaseModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('purchaseModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+        
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Scroll Animations
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -100px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Animate elements on scroll
+        document.querySelectorAll('.feature-item, .detail-card, .step-card, .product-card').forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(30px)';
+            element.style.transition = 'all 0.6s ease';
+            observer.observe(element);
+        });
+        
+        // Animate pricing card
+        const pricingCard = document.querySelector('.pricing-card');
+        pricingCard.style.opacity = '0';
+        pricingCard.style.transform = 'scale(0.9)';
+        pricingCard.style.transition = 'all 0.8s ease';
+        observer.observe(pricingCard);
+        
+        // Page Load Animation
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            // Animate hero section
+            const heroSection = document.querySelector('.hero-section');
+            heroSection.style.opacity = '0';
+            heroSection.style.transform = 'translateY(50px)';
+            heroSection.style.transition = 'all 0.8s ease';
+            
+            setTimeout(() => {
+                heroSection.style.opacity = '1';
+                heroSection.style.transform = 'translateY(0)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
